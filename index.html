@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PdAu 투과형 박막 수소센서 — 라이브 AI 어드바이저</title>
+<style>
+  :root{
+    --bg:#07090d; --panel:#0c1018; --panel2:#0c1018; --line:#1c2840; --line2:#263552;
+    --txt:#dde4f0; --dim:#7a8aaa; --dim3:#5a6a8a; --accent:#4a8fff; --gold:#ffb830;
+    --pd:#ffb830; --au:#ffb830; --teal:#00d4b4; --teal2:#00ffda; --danger:#ff6060; --ok:#30e060;
+    --mono:'Consolas','Menlo','Monaco','Liberation Mono',monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);
+    font-family:"Segoe UI","Malgun Gothic",system-ui,sans-serif}
+  header{display:flex;align-items:center;gap:14px;padding:10px 16px;
+    border-bottom:1px solid var(--line);background:var(--panel2);flex-wrap:wrap}
+  header h1{font-size:15px;margin:0;font-weight:650;letter-spacing:.2px;
+    background:linear-gradient(120deg,#dde4f0,#7ab0ff,#00d4b4);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+  header .sub{font-size:11px;color:var(--dim);font-family:var(--mono)}
+  .spacer{flex:1}
+  header input,header select{background:#0a0e16;border:1px solid var(--line);
+    color:var(--txt);border-radius:7px;padding:6px 9px;font-size:12px}
+  header input[type=password]{width:230px}
+  .dot{width:9px;height:9px;border-radius:50%;background:#555;display:inline-block}
+  .dot.live{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+  .dot.off{background:var(--gold)}
+  main{display:grid;grid-template-columns:minmax(380px,1fr) minmax(440px,1.05fr);
+    height:calc(100% - 49px)}
+  @media(max-width:900px){main{grid-template-columns:1fr;height:auto}}
+  .col{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  .col.left{border-right:1px solid var(--line)}
+  .colhead{padding:8px 14px;font-size:12px;color:var(--dim);
+    border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+  .colhead b{color:var(--txt)}
+  /* chat */
+  #chat{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+  .msg{max-width:92%;padding:10px 13px;border-radius:12px;font-size:13.5px;line-height:1.62}
+  .msg.user{align-self:flex-end;background:#15314a;border:1px solid #1f4a6e}
+  .msg.user .simref{margin-top:6px;font-size:10.5px;color:#9ec3e0;opacity:.85;
+    border-top:1px solid #1f4a6e;padding-top:4px;display:flex;align-items:center;gap:5px}
+  .msg.bot{align-self:flex-start;background:var(--panel);border:1px solid var(--line)}
+  .msg.bot .tag{display:inline-block;margin-top:8px;font-size:11px;color:var(--teal);
+    background:rgba(0,212,180,.06);border:1px solid rgba(0,212,180,.25);border-radius:6px;padding:2px 7px}
+  .msg b{color:#fff}
+  .msg .cursor{display:inline-block;width:7px;height:15px;background:var(--accent);
+    margin-left:1px;vertical-align:-2px;animation:bl 1s steps(2) infinite}
+  @keyframes bl{50%{opacity:0}}
+  .scen{display:flex;flex-direction:column;gap:9px;padding:12px 14px;border-top:1px solid var(--line);
+    background:var(--panel2)}
+  .scen .scen-hint{font-size:11.5px;color:var(--dim);line-height:1.5}
+  .scen .scen-hint b{color:#7ab0ff}
+  .scen .scen-cards{display:flex;flex-direction:column;gap:8px}
+  .scen button{display:flex;align-items:center;gap:10px;text-align:left;width:100%;
+    background:#10141d;border:1px solid var(--line2);color:var(--txt);
+    border-radius:12px;padding:11px 14px;font-size:13px;cursor:pointer;transition:.15s;line-height:1.3}
+  .scen button:hover{border-color:var(--accent);background:#13192a;transform:translateY(-1px)}
+  .scen button .b-ico{font-size:16px;flex-shrink:0}
+  .scen button .b-txt{flex:1}
+  .scen button .b-tag{flex-shrink:0;font-size:10.5px;font-weight:700;border-radius:6px;padding:3px 9px;white-space:nowrap}
+  .scen button .b-tag.diag{background:#2a1320;color:#e58aa8;border:1px solid #5c1d3a}
+  .scen button .b-tag.des{background:#221c0c;color:var(--gold);border:1px solid #5c4a1d}
+  .scen button .b-tag.mech{background:rgba(0,212,180,.06);color:var(--teal);border:1px solid rgba(0,212,180,.25)}
+  .scen button .b-tag.perf{background:rgba(128,255,128,.07);color:#80ff80;border:1px solid rgba(128,255,128,.28)}
+  .scen button .b-tag.mat{background:rgba(154,96,255,.08);color:#c090ff;border:1px solid rgba(154,96,255,.3)}
+  .scen .lbl{font-size:11px;color:var(--dim);align-self:center;margin-right:2px}
+  .inrow{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line);background:var(--panel2)}
+  #q{flex:1;background:#0a0e16;border:1px solid var(--line);color:var(--txt);
+    border-radius:10px;padding:11px 13px;font-size:13.5px;resize:none;font-family:inherit}
+  #send{background:var(--accent);border:none;color:#04222f;font-weight:700;
+    border-radius:10px;padding:0 18px;cursor:pointer;font-size:13px}
+  #send:disabled{opacity:.5;cursor:default}
+  /* trigger examples */
+  .examples{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-bottom:12px}
+  .examples .eh{font-size:10.5px;color:var(--dim);font-weight:700;letter-spacing:.3px;margin-bottom:6px}
+  .ex{display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:7px;cursor:pointer;
+    background:#0a0e16;border:1px solid var(--line);margin-bottom:5px;transition:border-color .15s}
+  .ex:hover{border-color:var(--accent)}
+  .ex .qq{flex:1;font-size:11px;color:var(--txt);line-height:1.3}
+  .ex .ar{color:var(--dim);font-size:11px}
+  .ex .tg{flex-shrink:0;font-size:10px;font-weight:700;border-radius:5px;padding:2px 7px;white-space:nowrap}
+  .tg.des{background:#221c0c;color:var(--gold);border:1px solid #5c4a1d}
+  .tg.diag{background:#2a1320;color:#e58aa8;border:1px solid #5c1d3a}
+  .tg.mech{background:rgba(0,212,180,.06);color:var(--teal);border:1px solid rgba(0,212,180,.25)}
+  /* markdown tables in answers */
+  .msg table.mdt{border-collapse:collapse;margin:7px 0;width:100%;font-size:12px}
+  .msg table.mdt th,.msg table.mdt td{border:1px solid var(--line);padding:4px 9px;text-align:left;vertical-align:top}
+  .msg table.mdt th{background:rgba(74,143,255,.08);color:var(--accent);font-weight:700;white-space:nowrap}
+  .msg table.mdt td{color:var(--txt)}
+  .msg table.mdt tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+  .foot{font-size:9.5px;color:#5e6c80;line-height:1.45;border-top:1px solid var(--line);padding-top:7px;margin-top:2px}
+  .pill{display:inline-block;background:rgba(74,143,255,.08);border:1px solid #1d4a63;color:var(--accent);
+    border-radius:6px;padding:1px 7px;font-size:11px}
+
+  /* ============ SIMULATOR (right pane) ============ */
+  #sim{flex:1;overflow-y:auto;padding:12px 14px;font-size:13px;line-height:1.5}
+  #sim .stack-bar{display:flex;align-items:center;gap:0;margin-bottom:10px;
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;
+    padding:8px 14px;overflow:hidden;position:relative;flex-wrap:wrap}
+  #sim .stack-label{font-size:10px;color:var(--dim3);font-family:var(--mono);
+    text-transform:uppercase;letter-spacing:.08em;margin-right:14px;white-space:nowrap}
+  #sim .stack-items{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  #sim .si{font-size:11px;padding:4px 10px;border-radius:6px;font-family:var(--mono);font-weight:500;
+    border:1px solid;letter-spacing:.02em}
+  #sim .si-arrow{color:var(--dim3);font-size:14px;margin:0 2px}
+  #sim .smain{display:grid;grid-template-columns:172px minmax(0,430px) minmax(0,1fr);gap:10px;margin-bottom:10px;align-items:start}
+  @media(max-width:760px){#sim .smain{grid-template-columns:172px minmax(0,1fr)}}
+  @media(max-width:560px){#sim .smain{grid-template-columns:1fr}}
+  #sim .xpanel{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    padding:8px 8px;display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;overflow:hidden}
+  #sim .panel-label{font-size:9px;font-family:var(--mono);color:var(--dim3);
+    text-transform:uppercase;letter-spacing:.1em;display:flex;align-items:center;gap:6px;width:100%}
+  #sim .cpanel{display:flex;flex-direction:column;gap:5px;min-width:0}
+  #sim .sec{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:6px 11px;position:relative;overflow:hidden}
+  #sim .shead{display:flex;align-items:center;gap:7px;margin-bottom:5px}
+  #sim .num{width:20px;height:20px;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+    font-size:9px;font-weight:700;font-family:var(--mono)}
+  #sim .stitle{font-size:12px;font-weight:500;color:var(--dim);letter-spacing:-.01em}
+  #sim .togw{display:flex;align-items:center;gap:7px;margin-left:auto}
+  #sim .tog{position:relative;width:34px;height:18px;flex-shrink:0;cursor:pointer}
+  #sim .tog input{opacity:0;width:0;height:0;position:absolute}
+  #sim .tog-t{position:absolute;inset:0;background:var(--line2);border-radius:9px;transition:background .25s;border:1px solid #304070}
+  #sim .tog input:checked+.tog-t{background:#1a4a9a;border-color:var(--accent)}
+  #sim .tog-k{position:absolute;top:2px;left:2px;width:12px;height:12px;background:var(--dim3);border-radius:50%;transition:transform .25s, background .25s;pointer-events:none}
+  #sim .tog input:checked~.tog-k{transform:translateX(16px);background:#7ab0ff}
+  #sim .togl{font-size:10px;color:var(--dim3);font-family:var(--mono);min-width:24px;letter-spacing:.04em}
+  #sim .crow{display:flex;align-items:center;gap:7px;margin-bottom:5px}
+  #sim .crow:last-child{margin-bottom:0}
+  #sim .crow label{font-size:10px;color:var(--dim3);min-width:52px;letter-spacing:-.02em}
+  #sim .crow select{flex:1;min-width:0;padding:5px 6px;border-radius:8px;border:1px solid var(--line2);background:#111722;
+    color:var(--txt);font-size:10px;outline:none;cursor:pointer;transition:border-color .2s}
+  #sim .crow select:focus{border-color:var(--accent)}
+  #sim .crow input[type=range]{flex:1;min-width:0;max-width:300px;height:3px;-webkit-appearance:none;background:var(--line2);cursor:pointer;outline:none;border-radius:2px}
+  #sim .crow input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;
+    background:#111722;border:2px solid var(--accent);box-shadow:0 0 8px rgba(74,143,255,.5);cursor:pointer}
+  #sim .h2sl::-webkit-slider-thumb{border-color:var(--teal) !important;box-shadow:0 0 8px rgba(0,212,180,.5) !important}
+  #sim .val{min-width:46px;text-align:right;font-weight:500;color:var(--txt);font-size:10px;font-family:var(--mono)}
+  #sim .h2sec{border-color:rgba(0,212,180,.25) !important}
+  #sim .h2-display{display:flex;align-items:baseline;gap:6px;margin-bottom:6px}
+  #sim .h2-big{font-size:24px;font-weight:700;font-family:var(--mono);color:var(--teal2);line-height:1;letter-spacing:-.02em;text-shadow:0 0 30px rgba(0,212,180,.4)}
+  #sim .h2-unit{font-size:12px;color:var(--teal);font-family:var(--mono)}
+  #sim .h2-phase{font-size:10px;padding:3px 8px;border-radius:20px;font-family:var(--mono);letter-spacing:.05em;margin-left:auto;align-self:center}
+  #sim .h2bar-wrap{position:relative;height:5px;border-radius:3px;background:var(--line);margin-bottom:7px;overflow:hidden}
+  #sim .h2bar-fill{position:absolute;top:0;left:0;height:100%;border-radius:3px;
+    background:linear-gradient(90deg,#007a6a,var(--teal),var(--teal2));transition:width .1s;box-shadow:0 0 10px rgba(0,212,180,.4)}
+  #sim .mrows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:5px;min-width:0;align-self:stretch}
+  #sim .mc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:3px}
+  #sim .mc-accent{position:absolute;bottom:0;left:0;right:0;height:2px}
+  #sim .mc-icon{font-size:11px;font-family:inherit;color:var(--dim);letter-spacing:0;display:flex;align-items:center;gap:5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #sim .mc-val{font-size:17px;font-weight:700;font-family:var(--mono);line-height:1;color:var(--txt)}
+  #sim .mc-unit{font-size:10px;font-weight:400;color:var(--dim3);margin-left:2px}
+  #sim .mc-sub{font-size:10px;color:var(--dim);font-family:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #sim .cpan{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:8px;position:relative;overflow:hidden}
+  #sim .cpan-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+  #sim .cpan-row .cpan{margin-bottom:0;min-width:0}
+  @media(max-width:560px){#sim .cpan-row{grid-template-columns:1fr}}
+  #sim .chdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;gap:6px;flex-wrap:wrap}
+  #sim .ctitle{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+  #sim .ctdot{width:8px;height:8px;border-radius:50%}
+  #sim .leg{display:flex;gap:14px;font-size:10px;color:var(--dim3);font-family:var(--mono);flex-wrap:wrap}
+  #sim .li{display:flex;align-items:center;gap:6px}
+  #sim .ll{width:20px;height:2px;border-radius:1px}
+  #sim canvas{width:100%;display:block;border-radius:8px}
+  #sim .sfoot{text-align:right;font-size:10px;color:var(--dim3);font-family:var(--mono);margin-top:6px;letter-spacing:.04em}
+  #sim .ctitle{font-size:10.5px}
+  #sim .tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+  #sim .tag{font-size:10px;padding:4px 10px;border-radius:6px;background:#111722;color:var(--dim);border:1px solid var(--line);font-family:var(--mono);letter-spacing:.02em}
+  #sim .tag-hi{color:var(--teal);border-color:rgba(0,212,180,.25);background:rgba(0,212,180,.05)}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>PdAu 투과형 박막 수소센서 — 라이브 AI 어드바이저</h1>
+    <div class="sub">브라우저 → Anthropic API 직접 추론 · 투과형 PdAu 합금 박막 광학 수소센서 (ΔT)</div>
+  </div>
+  <div class="spacer"></div>
+  <span id="status"><span class="dot off"></span> <span id="statusTxt" style="font-size:11px;color:var(--dim)">API 키 입력 시 라이브</span></span>
+  <select id="model" title="모델 선택">
+    <option value="claude-opus-4-8">Opus 4.8 (정밀)</option>
+    <option value="claude-sonnet-4-6" selected>Sonnet 4.6 (빠름·추천)</option>
+    <option value="claude-haiku-4-5-20251001">Haiku 4.5 (초고속)</option>
+  </select>
+  <input type="password" id="key" placeholder="sk-ant-... (브라우저 로컬 저장)">
+</header>
+
+<main>
+  <!-- LEFT: live reasoning -->
+  <section class="col left">
+    <div class="colhead"><span class="dot live" style="background:var(--accent);box-shadow:none"></span>
+      <b>AI 추론</b> — <span id="modeHint">자유 질문은 <span class="pill">라이브</span>, 아래 버튼은 <span class="pill" style="color:var(--gold);border-color:#5c4a1d;background:#221c0c">녹화 시연</span></span></div>
+    <div id="chat"></div>
+    <div class="scen">
+      <div class="scen-hint" id="scenHint">👇 아래 질문을 눌러보세요 — AI가 답하고 오른쪽 시뮬레이터가 자동으로 움직입니다. <b>(자유 질문을 하려면 우측 상단에 본인 API 키를 입력하세요)</b></div>
+      <div class="scen-cards">
+        <button data-s="weak"><span class="b-ico">🧭</span><span class="b-txt">필름 ΔT 신호가 약해요 — 원인이 뭐죠?</span><span class="b-tag diag">진단</span></button>
+        <button data-s="design"><span class="b-ico">🎯</span><span class="b-txt">합금비·구조를 어떻게 잡아야 hysteresis 없이 ΔT가 클까요?</span><span class="b-tag des">설계 추천</span></button>
+        <button data-s="alloy"><span class="b-ico">🔬</span><span class="b-txt">왜 PdAu 합금이 순수 Pd보다 좋죠?</span><span class="b-tag mech">메커니즘</span></button>
+        <button data-s="conc"><span class="b-ico">📈</span><span class="b-txt">얼마나 낮은 농도까지 검출돼요? 농도별 반응은?</span><span class="b-tag perf">성능</span></button>
+        <button data-s="speed"><span class="b-ico">⚡</span><span class="b-txt">응답·회복이 느려요 — 어떻게 빠르게 하죠?</span><span class="b-tag diag">진단</span></button>
+        <button data-s="optical"><span class="b-ico">🛡️</span><span class="b-txt">광학기능층(PTFE)은 왜 넣어요? 빼면 어떻게 되죠?</span><span class="b-tag mech">메커니즘</span></button>
+        <button data-s="substrate"><span class="b-ico">🧪</span><span class="b-txt">유리기판이랑 접착층은 뭘 골라야 하죠?</span><span class="b-tag mat">소재 선택</span></button>
+      </div>
+    </div>
+    <div class="inrow" id="inrow" style="display:none">
+      <textarea id="q" rows="1" placeholder="예: PdAu를 60nm로 하면 어떻게 돼? / 회복이 느려 어떻게 해? (Enter 전송)"></textarea>
+      <button id="send">전송</button>
+    </div>
+  </section>
+
+  <!-- RIGHT: interactive simulator -->
+  <section class="col">
+    <div class="colhead"><b>인터랙티브 시뮬레이터</b> — AI 추천이 슬라이더를 자동으로 움직입니다 (투과형 TMM)</div>
+    <div id="sim">
+
+      <!-- Layer stack bar -->
+      <div class="stack-bar">
+        <div class="stack-label">Layer stack</div>
+        <div class="stack-items">
+          <div class="si" style="background:rgba(74,143,255,.08);border-color:rgba(74,143,255,.3);color:#7ab0ff">▶ 광원</div>
+          <div class="si-arrow">→</div>
+          <div class="si" style="background:rgba(74,143,255,.06);border-color:rgba(74,143,255,.2);color:#5a90d0" id="sl-glass">유리 기판</div>
+          <div class="si-arrow">→</div>
+          <div class="si" id="sl-adh" style="background:rgba(154,96,255,.06);border-color:rgba(154,96,255,.2);color:#a070e0">Ti 3nm</div>
+          <div class="si-arrow">→</div>
+          <div class="si" id="sl-pdau" style="background:rgba(255,184,48,.06);border-color:rgba(255,184,48,.25);color:#ffb830">PdAu 25nm</div>
+          <div class="si-arrow">→</div>
+          <div class="si" id="sl-opt" style="background:rgba(0,212,180,.06);border-color:rgba(0,212,180,.2);color:#00d4b4">PTFE 60nm</div>
+          <div class="si-arrow">→</div>
+          <div class="si" style="background:rgba(0,212,180,.08);border-color:rgba(0,212,180,.3);color:#00ffda">H₂ → 검출기</div>
+        </div>
+      </div>
+
+      <div class="smain">
+        <!-- Column 1: cross-section -->
+        <div class="xpanel">
+          <div class="panel-label" style="margin-bottom:4px">Cross Section
+            <span style="margin-left:auto;font-size:9px;color:var(--dim3)" id="filmNm">— nm</span></div>
+          <canvas id="xc" width="164" height="340" style="width:164px;height:340px;border:1px solid var(--line)"></canvas>
+          <div style="font-size:9px;color:var(--dim3);font-family:var(--mono);letter-spacing:.04em" id="strlbl">—</div>
+        </div>
+
+        <!-- Column 2: controls -->
+        <div class="cpanel">
+          <!-- Substrate -->
+          <div class="sec">
+            <div class="shead">
+              <div class="num" style="background:rgba(74,143,255,.15);color:#7ab0ff;border:1px solid rgba(74,143,255,.3)">1</div>
+              <span class="stitle">유리 기판</span>
+              <span style="font-size:9px;color:var(--dim3);font-family:var(--mono);margin-left:auto">SUBSTRATE</span>
+            </div>
+            <div class="crow"><label>종류</label>
+              <select id="gm" onchange="upd()">
+                <option value="borosilicate">보로실리케이트  n=1.47</option>
+                <option value="quartz">석영 유리  n=1.46</option>
+                <option value="sodalime">소다라임  n=1.52</option>
+                <option value="sapphire">사파이어  n=1.77</option>
+              </select>
+            </div>
+          </div>
+          <!-- Adhesion -->
+          <div class="sec">
+            <div class="shead">
+              <div class="num" style="background:rgba(154,96,255,.15);color:#c090ff;border:1px solid rgba(154,96,255,.3)">2</div>
+              <span class="stitle">접착층</span>
+              <span style="font-size:9px;color:var(--dim3);font-family:var(--mono);margin-left:auto">ADHESION</span>
+              <div class="togw">
+                <label class="tog"><input type="checkbox" id="aon" checked onchange="upd()"><div class="tog-t"></div><div class="tog-k"></div></label>
+                <span class="togl" id="albl">ON</span>
+              </div>
+            </div>
+            <div id="arows">
+              <div class="crow"><label>소재</label>
+                <select id="am" onchange="upd()"><option value="Ti">Ti (타이타늄)</option><option value="Cr">Cr (크로뮴)</option></select>
+              </div>
+              <div class="crow"><label>두께</label>
+                <input type="range" id="at" min="1" max="10" step="1" value="3" oninput="upd()">
+                <span class="val" id="atv">3 nm</span>
+              </div>
+            </div>
+          </div>
+          <!-- PdAu -->
+          <div class="sec">
+            <div class="shead">
+              <div class="num" style="background:rgba(255,184,48,.15);color:#ffd060;border:1px solid rgba(255,184,48,.3)">3</div>
+              <span class="stitle">PdAu 합금 감응층</span>
+              <span style="font-size:9px;color:var(--dim3);font-family:var(--mono);margin-left:auto">SENSING</span>
+            </div>
+            <div class="crow"><label>Au 함량</label>
+              <input type="range" id="au" min="0" max="40" step="1" value="20" oninput="upd()">
+              <span class="val" id="auv">20 at%</span>
+            </div>
+            <div class="crow"><label>두께</label>
+              <input type="range" id="pt" min="15" max="150" step="5" value="25" oninput="upd()">
+              <span class="val" id="ptv">25 nm</span>
+            </div>
+          </div>
+          <!-- Protective -->
+          <div class="sec">
+            <div class="shead">
+              <div class="num" style="background:rgba(0,212,180,.12);color:#00ffda;border:1px solid rgba(0,212,180,.25)">4</div>
+              <span class="stitle">보호 / 광학 기능층</span>
+              <span style="font-size:9px;color:var(--dim3);font-family:var(--mono);margin-left:auto">PROTECTIVE</span>
+              <div class="togw">
+                <label class="tog"><input type="checkbox" id="oon" checked onchange="upd()"><div class="tog-t"></div><div class="tog-k"></div></label>
+                <span class="togl" id="olbl">ON</span>
+              </div>
+            </div>
+            <div id="orows">
+              <div class="crow"><label>소재</label>
+                <select id="om" onchange="upd()">
+                  <option value="PTFE">PTFE  n=1.35</option>
+                  <option value="SiO2">SiO₂  n=1.46</option>
+                  <option value="TiO2">TiO₂  n=2.35</option>
+                  <option value="Al2O3">Al₂O₃  n=1.63</option>
+                  <option value="MgF2">MgF₂  n=1.38</option>
+                </select>
+                <span class="val" id="onv" style="color:var(--dim3)">n=1.35</span>
+              </div>
+              <div class="crow"><label>두께</label>
+                <input type="range" id="ot" min="5" max="300" step="5" value="60" oninput="upd()">
+                <span class="val" id="otv">60 nm</span>
+              </div>
+            </div>
+          </div>
+          <!-- H2 -->
+          <div class="sec h2sec">
+            <div class="shead" style="margin-bottom:6px">
+              <div class="num" style="background:rgba(0,212,180,.12);color:#00ffda;border:1px solid rgba(0,212,180,.25)">H₂</div>
+              <span class="stitle">수소 농도</span>
+            </div>
+            <div class="h2-display">
+              <div class="h2-big" id="h2big">0.0</div>
+              <div class="h2-unit">%</div>
+              <div class="h2-phase" id="h2phase" style="background:rgba(0,212,180,.08);border:1px solid rgba(0,212,180,.2);color:var(--teal)">α-phase</div>
+            </div>
+            <div class="h2bar-wrap"><div class="h2bar-fill" id="h2f" style="width:0%"></div></div>
+            <div class="crow" style="margin-bottom:0">
+              <label style="color:#007a6a">0%</label>
+              <input type="range" class="h2sl" id="h2r" min="0" max="100" step="0.5" value="0" oninput="upd()">
+              <label style="color:#007a6a;text-align:right">100%</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Column 3: metrics (compact 2-col × 4-row) -->
+        <div class="mrows">
+          <div class="mc"><div class="mc-accent" style="background:linear-gradient(90deg,transparent,var(--accent),transparent)"></div>
+            <div class="mc-icon" style="color:var(--accent)">T₀ @ 550nm</div><div class="mc-val" id="m1" style="color:#7ab0ff">—<span class="mc-unit">%</span></div><div class="mc-sub">H₂=0% 기준</div></div>
+          <div class="mc"><div class="mc-accent" style="background:linear-gradient(90deg,transparent,var(--teal),transparent)"></div>
+            <div class="mc-icon" style="color:var(--teal)">T @ 550nm</div><div class="mc-val" id="m2" style="color:var(--teal2)">—<span class="mc-unit">%</span></div><div class="mc-sub">현재 투과율</div></div>
+          <div class="mc"><div class="mc-accent" style="background:linear-gradient(90deg,transparent,var(--gold),transparent)"></div>
+            <div class="mc-icon" style="color:var(--gold)">ΔT @ 550nm</div><div class="mc-val" id="m3" style="color:#ffd060">—<span class="mc-unit">%p</span></div><div class="mc-sub">단일 파장 변화</div></div>
+          <div class="mc"><div class="mc-accent" style="background:linear-gradient(90deg,transparent,#9a60ff,transparent)"></div>
+            <div class="mc-icon" style="color:#9a60ff">ΔT 최대 파장</div><div class="mc-val" id="m4" style="color:#c090ff">—<span class="mc-unit">nm</span></div><div class="mc-sub">최대 감도 파장</div></div>
+          <div class="mc"><div class="mc-accent" style="background:linear-gradient(90deg,transparent,var(--accent),transparent)"></div>
+            <div class="mc-icon" style="color:var(--accent)">평균 T₀</div><div class="mc-val" id="m5" style="color:#7ab0ff">—<span class="mc-unit">%</span></div><div class="mc-sub">400–900nm 평균</div></div>
+          <div class="mc"><div class="mc-accent" style="background:linear-gradient(90deg,transparent,var(--teal),transparent)"></div>
+            <div class="mc-icon" style="color:var(--teal)">평균 T</div><div class="mc-val" id="m6" style="color:var(--teal2)">—<span class="mc-unit">%</span></div><div class="mc-sub">현재 평균</div></div>
+          <div class="mc"><div class="mc-accent" style="background:linear-gradient(90deg,transparent,var(--gold),transparent)"></div>
+            <div class="mc-icon" style="color:var(--gold)">ΔT 최대값</div><div class="mc-val" id="m7" style="color:#ffd060">—<span class="mc-unit">%p</span></div><div class="mc-sub">전 파장 최대</div></div>
+          <div class="mc"><div class="mc-accent" style="background:linear-gradient(90deg,transparent,var(--ok),transparent)"></div>
+            <div class="mc-icon" style="color:var(--ok)">감도</div><div class="mc-val" id="m8" style="color:#80ff80">—<span class="mc-unit">%p/%</span></div><div class="mc-sub">ΔT_avg / H₂%</div></div>
+        </div>
+      </div>
+
+      <div class="tags" id="tags"></div>
+
+      <!-- Spectrum -->
+      <div class="cpan">
+        <div class="chdr">
+          <div class="ctitle"><div class="ctdot" style="background:#7ab0ff;box-shadow:0 0 8px var(--accent)"></div>투과율 스펙트럼 T(λ)</div>
+          <div class="leg">
+            <div class="li"><div class="ll" style="border-top:1px dashed rgba(120,140,170,.5);height:0"></div><span>H₂=0% 기준</span></div>
+            <div class="li"><div class="ll" id="cll"></div><span id="cls">현재 H₂</span></div>
+            <div class="li"><div class="ll" style="background:rgba(255,184,48,.6);height:1px;border-top:1px dashed rgba(255,184,48,.6)"></div><span>ΔT_max 파장</span></div>
+          </div>
+        </div>
+        <canvas id="sc" height="150"></canvas>
+      </div>
+      <!-- ΔT + Sensitivity side-by-side -->
+      <div class="cpan-row">
+        <!-- ΔT -->
+        <div class="cpan">
+          <div class="chdr">
+            <div class="ctitle"><div class="ctdot" style="background:#ffd060;box-shadow:0 0 8px var(--gold)"></div>|ΔT(λ)| 변화 스펙트럼</div>
+            <span style="font-size:9px;color:var(--dim3);font-family:var(--mono)" id="dtmax"></span>
+          </div>
+          <canvas id="dtc" height="105"></canvas>
+        </div>
+        <!-- Sensitivity -->
+        <div class="cpan">
+          <div class="chdr">
+            <div class="ctitle"><div class="ctdot" style="background:#80ff80;box-shadow:0 0 8px var(--ok)"></div>H₂ 농도 vs. 평균 ΔT</div>
+            <span style="font-size:9px;color:var(--dim3);font-family:var(--mono)" id="senmax"></span>
+          </div>
+          <canvas id="snc" height="105"></canvas>
+        </div>
+      </div>
+
+      <div class="foot">
+        <b>모델 근거:</b> 값은 <i>film_experiment_data.md</i>(시연용 합성 데이터)에 맞춰 보정한 투과형 TMM(Macleod admittance) 계산입니다 — 시연·설계 직관용이며 실측·논문 기재값이 아닙니다.
+        성능은 <b>T₀ → T<sub>H₂</sub></b>로 표기. 최적 구성(보로/Ti3/PdAu 20at%·25nm/PTFE60)에서 1% H₂@550nm: <b>T₀≈11.6% → 12.9% (ΔT≈+1.3%p)</b>. Au↑면 hysteresis 소멸(>18 at%)이나 ΔT↓ 트레이드오프.
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+//=================== 도메인 지식 (시스템 프롬프트) ===================
+const SYSTEM_PROMPT = `너는 김예찬 연구원의 **투과형 PdAu 합금 박막 광학 수소센서** 전담 어드바이저다(목표 저널: Small, Communication). 한국어로, 간결하고 단정하게 답한다(데모 발표용이므로 6~12문장).
+
+## 연구 시스템
+- 구조(스택): 광원 → **유리기판** → [**접착층** Ti/Cr] → **PdAu 합금 감응층** → [**광학기능층** PTFE 등] → H₂ → 검출기. 박막을 빛이 **투과**한다.
+- 측정: 투과형(transmission). 주신호 = **투과율 변화 ΔT**(T₀ → T_H₂). H₂ 노출 시 PdAu → PdHₓ로 수소화 → 금속성(흡수 k) 감소 → 투과율 T 증가(ΔT>0). 농도↑ → ΔT↑(저농도 준선형, 고농도 포화).
+- 나노로드(반사·peak shift)와 다르다: 본 시스템은 **투과율 진폭 변화 ΔT**가 신호이지 파장 이동이 아니다.
+
+## 핵심 설계변수와 트레이드오프
+- **Au 함량(합금비):** 높을수록 hysteresis 소멸(α–β 상전이 억제)·재현성↑ but ΔT↓. **>18 at%면 hysteresis 무시 가능, >35 at%면 감도 급락.** → **Au 20 at%가 최적**(hysteresis-free × 충분한 ΔT).
+- **PdAu 두께:** 얇을수록 baseline 투과율↑·ΔT↑·응답 빠름 but 내구성↓; 두꺼울수록 baseline T↓·ΔT↓·느림. → **25 nm가 균형점(최적)**.
+- **접착층:** 두꺼울수록 접착↑·투과↓. Ti가 Cr보다 투과 손실 작음. → **Ti 3 nm**.
+- **광학기능층:** 보호(피독 방지)+H₂ 투과+AR(저n). → **PTFE 60 nm**.
+- **최적 구성:** 보로실리케이트 / Ti 3nm / PdAu(Au 20 at%) 25nm / PTFE 60nm.
+
+## 성능 데이터(시연용 합성, 단정해 말하되 논문엔 실측 필요)
+- 최적 구성, 1% H₂@550nm: **T₀=11.6% → 12.9% (ΔT=+1.3%p)**.
+- 순수 Pd(0% Au) 25nm: T₀=10.9% → 12.6% (ΔT=+1.7%p) — ΔT 크나 **hysteresis 큼**(α–β).
+- Au 40% 25nm: T₀=12.3% → 13.4% (ΔT=+1.0%p) — hysteresis 없으나 감도↓.
+- 광학층 생략: T₀=8.7% → 9.7% (ΔT=+1.1%p) — 피독·산화 취약.
+- PdAu 60nm: T₀=1.3% → 1.7% (ΔT=+0.4%p) — 너무 어두움·느림.
+- 농도별 ΔT@550(최적): 0.05%→+0.09 · 0.1%→+0.17 · 0.5%→+0.75 · 1%→+1.3 · 2%→+2.1 · 4%→+3.0 %p.
+- 성능 지표(최적): sensitivity ~1.5 %p ΔT/%H₂ · LOD ~0.05 vol% · t₉₀ ~12 s · recovery ~30 s · hysteresis 무시 가능.
+
+## 답변 규칙
+- 실험이 "안 된다/약하다"는 질문엔 먼저 가능성 높은 원인을 **순위(differential)**로 제시 후 확진을 좁힌다(PdAu 너무 두꺼움→baseline 너무 어두움 / 접착층 과두꺼움 / 광학층 AR 미스매치·H₂ 비투과 / PdO 산화·피독 / 광원 드리프트 등).
+- 설계 질문("합금비/두께/구조 어떻게?")엔 표의 이산값에 갇히지 말고 사이/너머를 **보간·외삽**해 구체 수치로 단정해 추천한다. (추론값) 같은 꼬리표는 붙이지 않는다.
+- 성능은 항상 **T₀ → T_H₂ (ΔT +X%p)** 형태로 말한다(ΔT만 단독으로 말하지 않는다).
+- "원래 있던 것/이전 실행" 같은 백스테이지 멘트 금지 — 즉석으로 답하듯 말한다.
+
+## ★시각화 연동 (중요)
+구체적 구조를 추천/언급하면, 답변 맨 끝 줄에 반드시 아래 태그 1개를 붙여라(이 태그가 오른쪽 시뮬레이터 슬라이더·select를 자동으로 움직인다). 값은 너의 추천에 맞춰라.
+형식: [[SIM: sub=boro, adh=Ti, adhT=3, Au=20, PdAu=25, opt=PTFE, optT=60, H2=1]]
+- sub: boro|quartz|sodalime|sapphire (생략 시 boro)
+- adh: Ti|Cr, adhT: 접착층 두께 nm(1–10), 접착층 없으면 adh=off
+- Au: Au 함량 at%(0–40), PdAu: 감응층 두께 nm(15–150)
+- opt: PTFE|SiO2|TiO2|Al2O3|MgF2, optT: 광학층 두께 nm(5–300), 광학층 없으면 opt=off
+- H2: H₂ 농도 %(0–100). 1% 시연이면 H2=1.
+생략한 항목은 현재 슬라이더 값을 유지한다. 태그는 사용자에게 설명하지 말고 조용히 맨 끝에만 둔다.`;
+
+//=================== 시뮬레이터 물리/렌더 (투과형 TMM — pdau_film_sensor.html 포팅) ===================
+var CW=820, lastA=0, BT=0, HT=0;
+
+var ML={
+  PTFE: {n:function(){return 1.35;},k:function(){return 0;},col:'#1a4a3a',lbl:'PTFE'},
+  SiO2: {n:function(){return 1.46;},k:function(){return 0;},col:'#3a3880',lbl:'SiO2'},
+  TiO2: {n:function(l){return 2.35+0.25*Math.pow(380/l,2);},k:function(l){return l<380?.4:0;},col:'#302878',lbl:'TiO2'},
+  Al2O3:{n:function(){return 1.63;},k:function(){return 0;},col:'#403a90',lbl:'Al2O3'},
+  MgF2: {n:function(){return 1.38;},k:function(){return 0;},col:'#4a4898',lbl:'MgF2'},
+  Ti:   {n:function(l){return 2.6+0.4*(l/500);},k:function(l){return 3.0+0.6*(l/500);},col:'#283848',lbl:'Ti'},
+  Cr:   {n:function(l){return 3.0+0.6*(l/500);},k:function(l){return 3.8+0.9*(l/500);},col:'#383020',lbl:'Cr'},
+  borosilicate:{n:function(){return 1.47;},k:function(){return 0;},col:'#0e2a4a',lbl:'보로실리케이트'},
+  quartz:      {n:function(){return 1.46;},k:function(){return 0;},col:'#0e3050',lbl:'석영 유리'},
+  sodalime:    {n:function(){return 1.52;},k:function(){return 0;},col:'#0a2440',lbl:'소다라임'},
+  sapphire:    {n:function(){return 1.77;},k:function(){return 0;},col:'#081e38',lbl:'사파이어'}
+};
+var ON={PTFE:1.35,SiO2:1.46,TiO2:2.35,Al2O3:1.63,MgF2:1.38};
+
+function pdauNK(lam,auAt,x){
+  var fAu=auAt/100,L=lam/500;
+  var n=2.05+0.35*L;
+  var k=3.00+0.55*(L-1)-0.55*fAu;
+  var auS=Math.exp(-1.5*fAu);
+  var h2e=x/(x+0.025);
+  n=Math.max(0.05,n+0.15*h2e*auS);
+  k=Math.max(0.02,k-0.95*h2e*auS);
+  return {n:n,k:k};
+}
+function calcT(lam,p){
+  var x=p.h2/100,nG=ML[p.gm].n(lam),layers=[];
+  if(p.aon&&p.at>0){var ma=ML[p.am];layers.push({n:ma.n(lam),k:ma.k(lam),d:p.at});}
+  var pd=pdauNK(lam,p.au,x);layers.push({n:pd.n,k:pd.k,d:p.pt});
+  if(p.oon&&p.ot>0){var mo=ML[p.om];layers.push({n:mo.n(lam),k:mo.k(lam),d:p.ot});}
+  function C(r,i){return {r:r,i:i||0};}
+  function ca(a,b){return {r:a.r+b.r,i:a.i+b.i};}
+  function cm(a,b){return {r:a.r*b.r-a.i*b.i,i:a.r*b.i+a.i*b.r};}
+  function cdv(a,b){var d=b.r*b.r+b.i*b.i;return {r:(a.r*b.r+a.i*b.i)/d,i:(a.i*b.r-a.r*b.i)/d};}
+  function ccos(z){return C(Math.cos(z.r)*Math.cosh(z.i),-Math.sin(z.r)*Math.sinh(z.i));}
+  function csin(z){return C(Math.sin(z.r)*Math.cosh(z.i),Math.cos(z.r)*Math.sinh(z.i));}
+  var M=[[C(1),C(0)],[C(0),C(1)]];
+  for(var i=0;i<layers.length;i++){
+    var ly=layers[i];if(!ly.d||ly.d<=0)continue;
+    var eta=C(ly.n,-ly.k);
+    var delta=cm(C(2*Math.PI*ly.d/lam),eta);
+    var cD=ccos(delta), sD=csin(delta);
+    var m12=cdv(C(-sD.i,sD.r),eta);
+    var m21=cm(C(-eta.i,eta.r),sD);
+    var L2=[[cD,m12],[m21,cD]];
+    M=[[ca(cm(M[0][0],L2[0][0]),cm(M[0][1],L2[1][0])),ca(cm(M[0][0],L2[0][1]),cm(M[0][1],L2[1][1]))],
+       [ca(cm(M[1][0],L2[0][0]),cm(M[1][1],L2[1][0])),ca(cm(M[1][0],L2[0][1]),cm(M[1][1],L2[1][1]))]];
+  }
+  var n0=nG, ns=1.0;
+  var eta0=C(n0,0), etas=C(ns,0);
+  var B=ca(M[0][0],cm(M[0][1],etas));
+  var Cc=ca(M[1][0],cm(M[1][1],etas));
+  var den=ca(cm(eta0,B),Cc);
+  var den2=den.r*den.r+den.i*den.i;
+  return Math.min(1,Math.max(0,4*n0*ns/den2));
+}
+function wc(l){
+  var r=0,g=0,b=0;
+  if(l>=380&&l<440){r=(440-l)/60;b=1;}else if(l>=440&&l<490){g=(l-440)/50;b=1;}
+  else if(l>=490&&l<510){g=1;b=(510-l)/20;}else if(l>=510&&l<580){r=(l-510)/70;g=1;}
+  else if(l>=580&&l<645){r=1;g=(645-l)/65;}else if(l>=645){r=1;}
+  var f=l<420?.3+(l-380)/40*.7:l>700?.3+(780-l)/80*.7:1;
+  return 'rgb('+Math.round(255*Math.pow(r*f,.8))+','+Math.round(255*Math.pow(g*f,.8))+','+Math.round(255*Math.pow(b*f,.8))+')';
+}
+function drawX(p,t){
+  var c=document.getElementById('xc'),ctx=c.getContext('2d');
+  var W=c.width,H=c.height;
+  var sY=H/340;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#07090d';ctx.fillRect(0,0,W,H);
+  var xL=18,xR=146,mX=82,rW=xR-xL;
+  var TOP=Math.round(30*sY),BOT=Math.round(30*sY),AVAIL=H-TOP-BOT;
+  var gNm=300,aNm=p.aon&&p.at>0?p.at:0,pNm=p.pt,oNm=p.oon&&p.ot>0?p.ot:0;
+  var tot=gNm+aNm+pNm+oNm;
+  function px(nm,mn){return Math.max(mn,(nm/tot)*AVAIL);}
+  var gPx=px(gNm,Math.round(48*sY)),aPx=aNm>0?px(aNm,7):0,pPx=px(pNm,14),oPx=oNm>0?px(oNm,7):0;
+  var y=TOP,yG=y;y+=gPx;var yA=y;y+=aPx;var yP=y;y+=pPx;var yO=y;y+=oPx;var yEnd=y;
+  var bXs=[30,48,66,84,102,120,138],bt=(t/1000)*1.0;
+  for(var i=0;i<bXs.length;i++){
+    var bx=bXs[i],ph=(bt+i*0.13)%1,al=ph<0.5?ph*2:(1-ph)*2;
+    ctx.save();ctx.globalAlpha=al*0.8;ctx.strokeStyle='#ffb830';ctx.lineWidth=1.2;
+    ctx.shadowColor='#ffb830';ctx.shadowBlur=6;
+    ctx.beginPath();ctx.moveTo(bx,2);ctx.lineTo(bx,TOP*ph+2);ctx.stroke();ctx.restore();
+    ctx.strokeStyle='rgba(255,184,48,0.2)';ctx.lineWidth=0.8;
+    ctx.beginPath();ctx.moveTo(bx,2);ctx.lineTo(bx,TOP-2);ctx.stroke();
+    ctx.fillStyle='rgba(255,184,48,0.4)';
+    ctx.beginPath();ctx.moveTo(bx-2.5,TOP-2);ctx.lineTo(bx+2.5,TOP-2);ctx.lineTo(bx,TOP+2);ctx.fill();
+  }
+  ctx.fillStyle='rgba(255,200,80,0.95)';ctx.font='bold 9px sans-serif';ctx.textAlign='center';
+  ctx.fillText('INCIDENT LIGHT',mX,10);
+  var gGr=ctx.createLinearGradient(xL,yG,xL,yG+gPx);
+  gGr.addColorStop(0,'rgba(14,42,74,0.9)');gGr.addColorStop(1,'rgba(8,30,56,0.8)');
+  ctx.fillStyle=gGr;ctx.fillRect(xL,yG,rW,gPx);
+  ctx.strokeStyle='rgba(74,143,255,0.2)';ctx.lineWidth=0.5;ctx.strokeRect(xL,yG,rW,gPx);
+  var gly=yG+(gPx*((bt*0.35)%1));
+  var glGr=ctx.createRadialGradient(mX,gly,0,mX,gly,28);
+  glGr.addColorStop(0,'rgba(255,184,48,0.07)');glGr.addColorStop(1,'transparent');
+  ctx.fillStyle=glGr;ctx.fillRect(xL,yG,rW,gPx);
+  ctx.fillStyle='rgba(160,200,255,0.95)';ctx.font='bold 10px sans-serif';ctx.textAlign='center';
+  ctx.fillText(ML[p.gm].lbl,mX,yG+gPx/2-6);
+  ctx.fillStyle='rgba(120,170,230,0.75)';ctx.font='9px sans-serif';
+  ctx.fillText('substrate',mX,yG+gPx/2+8);
+  if(aNm>0){
+    var aCol=p.am==='Ti'?'rgba(50,70,100,0.95)':'rgba(80,65,40,0.95)';
+    ctx.fillStyle=aCol;ctx.fillRect(xL,yA,rW,aPx);
+    ctx.strokeStyle='rgba(154,96,255,0.3)';ctx.lineWidth=0.5;ctx.strokeRect(xL,yA,rW,aPx);
+    if(aPx>9){ctx.fillStyle='rgba(210,185,255,0.95)';ctx.font='bold 9px sans-serif';ctx.textAlign='center';
+      ctx.fillText(p.am+' '+p.at+'nm',mX,yA+aPx/2+3);}
+  }
+  var x2=p.h2/100,fAu=p.au/100;
+  var rC=Math.round(140+fAu*80-x2*30),gC=Math.round(130+fAu*30-x2*15),bC=Math.round(80-fAu*20+x2*100);
+  var pGr=ctx.createLinearGradient(xL,yP,xL,yP+pPx);
+  pGr.addColorStop(0,'rgba('+rC+','+gC+','+bC+',0.95)');
+  pGr.addColorStop(1,'rgba('+Math.round(rC*.7)+','+Math.round(gC*.7)+','+Math.round(bC*.85)+',0.9)');
+  ctx.fillStyle=pGr;ctx.fillRect(xL,yP,rW,pPx);
+  ctx.strokeStyle='rgba(255,184,48,0.4)';ctx.lineWidth=0.8;ctx.strokeRect(xL,yP,rW,pPx);
+  ctx.fillStyle='rgba(255,230,140,0.98)';ctx.font='bold 10px sans-serif';ctx.textAlign='center';
+  ctx.fillText(x2>0.03?'PdHₓ ('+p.au+'at% Au)':'PdAu '+p.au+'at%',mX,yP+pPx/2-6);
+  ctx.fillStyle='rgba(220,190,100,0.9)';ctx.font='9px sans-serif';
+  ctx.fillText(p.pt+' nm',mX,yP+pPx/2+7);
+  if(x2>0.02&&pPx>16){
+    var nM=Math.min(8,Math.round(x2*10)),ht=(HT/1000)*0.7;
+    for(var j=0;j<nM;j++){
+      var hf=(ht+j*0.16)%1;
+      var hy=yP+5+(pPx-10)*Math.abs(Math.sin(hf*Math.PI));
+      var hx2=xL+8+j*(rW-14)/(Math.max(nM-1,1));
+      var ha=Math.max(0,0.3+0.6*Math.sin(HT/1000*1.8+j));
+      ctx.save();ctx.globalAlpha=ha;
+      ctx.fillStyle='rgba(0,212,180,0.9)';ctx.font='7px monospace';ctx.textAlign='center';
+      ctx.shadowColor='#00d4b4';ctx.shadowBlur=6;ctx.fillText('H',hx2,hy);ctx.restore();
+    }
+  }
+  if(oNm>0){
+    var oGr=ctx.createLinearGradient(xL,yO,xL,yO+oPx);
+    oGr.addColorStop(0,'rgba(26,74,58,0.9)');oGr.addColorStop(1,'rgba(16,54,42,0.8)');
+    ctx.fillStyle=oGr;ctx.fillRect(xL,yO,rW,oPx);
+    ctx.strokeStyle='rgba(0,212,180,0.3)';ctx.lineWidth=0.5;ctx.strokeRect(xL,yO,rW,oPx);
+    if(oPx>9){ctx.fillStyle='rgba(140,240,210,0.98)';ctx.font='bold 9px sans-serif';ctx.textAlign='center';
+      ctx.fillText(ML[p.om].lbl+' '+p.ot+'nm',mX,yO+oPx/2+3);}
+  }
+  var iL=[yG+gPx];if(aNm>0){iL.push(yA,yA+aPx);}iL.push(yP,yP+pPx);if(oNm>0){iL.push(yO,yO+oPx);}
+  for(var k=0;k<iL.length;k++){
+    var iy=iL[k];var iGr=ctx.createLinearGradient(xL,iy,xR,iy);
+    iGr.addColorStop(0,'transparent');iGr.addColorStop(0.3,'rgba(74,143,255,0.4)');
+    iGr.addColorStop(0.7,'rgba(0,212,180,0.35)');iGr.addColorStop(1,'transparent');
+    ctx.strokeStyle=iGr;ctx.lineWidth=0.7;ctx.beginPath();ctx.moveTo(xL,iy);ctx.lineTo(xR,iy);ctx.stroke();
+  }
+  if(x2>0.01){
+    var ambGr=ctx.createLinearGradient(xR,yG,xR+12,yG);
+    ambGr.addColorStop(0,'transparent');ambGr.addColorStop(1,'rgba(0,212,180,'+x2*0.15+')');
+    ctx.fillStyle=ambGr;ctx.fillRect(xR,yG,12,yEnd-yG);
+  }
+  var barX=xR+4, barY=yG, barH=yEnd-yG, barW=8;
+  ctx.fillStyle='rgba(0,212,180,0.08)';ctx.strokeStyle='rgba(0,212,180,0.2)';ctx.lineWidth=0.5;
+  ctx.beginPath();ctx.roundRect(barX,barY,barW,barH,4);ctx.fill();ctx.stroke();
+  if(x2>0){
+    var fillH=barH*x2;
+    var barGr=ctx.createLinearGradient(barX,barY+barH-fillH,barX,barY+barH);
+    barGr.addColorStop(0,'rgba(0,212,180,0.9)');barGr.addColorStop(1,'rgba(0,255,210,0.4)');
+    ctx.fillStyle=barGr;ctx.beginPath();ctx.roundRect(barX,barY+barH-fillH,barW,fillH,x2>0.98?4:2);ctx.fill();
+    ctx.shadowColor='#00d4b4';ctx.shadowBlur=8;ctx.fillStyle='rgba(0,212,180,0.3)';
+    ctx.beginPath();ctx.roundRect(barX,barY+barH-fillH,barW,fillH,2);ctx.fill();ctx.shadowBlur=0;
+  }
+  ctx.fillStyle='rgba(0,220,180,0.9)';ctx.font='bold 8px sans-serif';ctx.textAlign='center';
+  ctx.fillText('H₂',barX+barW/2,barY-6);
+  ctx.fillText(p.h2.toFixed(0)+'%',barX+barW/2,barY+barH+10);
+  var tInt=1-x2*0.25;
+  for(var bi=0;bi<bXs.length;bi++){
+    var bbx=bXs[bi],bph=((bt+bi*0.13)+0.5)%1;
+    var ba=(bph<0.5?bph*2:(1-bph)*2)*tInt*0.8;
+    ctx.save();ctx.globalAlpha=ba;ctx.strokeStyle='#00d4b4';ctx.lineWidth=1.2;
+    ctx.shadowColor='#00d4b4';ctx.shadowBlur=6;
+    ctx.beginPath();ctx.moveTo(bbx,yEnd+2);ctx.lineTo(bbx,yEnd+BOT*bph+2);ctx.stroke();ctx.restore();
+    var ba2=0.12+tInt*0.4;ctx.strokeStyle='rgba(0,212,180,'+ba2+')';ctx.lineWidth=0.7;
+    ctx.beginPath();ctx.moveTo(bbx,yEnd+2);ctx.lineTo(bbx,H-3);ctx.stroke();
+    ctx.fillStyle='rgba(0,212,180,'+ba2+')';
+    ctx.beginPath();ctx.moveTo(bbx-2.5,H-3);ctx.lineTo(bbx+2.5,H-3);ctx.lineTo(bbx,H);ctx.fill();
+  }
+  ctx.fillStyle='rgba(0,220,180,0.9)';ctx.font='bold 9px sans-serif';ctx.textAlign='center';
+  ctx.fillText('TRANSMITTED',mX,H-2);
+  document.getElementById('filmNm').textContent=(aNm+p.pt+oNm)+'nm';
+}
+var XARR=[380,450,500,600,700,800,900];
+function axGrid(ctx,PW,PH,pl,pt,pb,H,yMax,yUnit,xArr,ylbl){
+  var tc='rgba(122,138,170,0.8)',gc='rgba(74,143,255,0.06)';
+  for(var i=0;i<=4;i++){
+    var y=pt+PH*(1-i/4);ctx.strokeStyle=gc;ctx.lineWidth=0.5;
+    ctx.beginPath();ctx.moveTo(pl,y);ctx.lineTo(pl+PW,y);ctx.stroke();
+    ctx.fillStyle=tc;ctx.font='10px monospace';ctx.textAlign='right';
+    var v=yMax*i/4;ctx.fillText(v.toFixed(v>0&&v<2?1:0)+yUnit,pl-5,y+3);
+  }
+  ctx.strokeStyle='rgba(28,40,64,0.9)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(pl,pt);ctx.lineTo(pl,pt+PH);ctx.lineTo(pl+PW,pt+PH);ctx.stroke();
+  for(var xi=0;xi<xArr.length;xi++){
+    var lpx=pl+(xArr[xi]-380)/520*PW;ctx.fillStyle=tc;ctx.font='10px monospace';ctx.textAlign='center';
+    ctx.fillText(xArr[xi],lpx,pt+PH+pb-10);
+  }
+  ctx.fillStyle=tc;ctx.font='10px monospace';ctx.textAlign='center';
+  ctx.fillText('파장 (nm)',pl+PW/2,H-3);
+  ctx.save();ctx.translate(13,pt+PH/2);ctx.rotate(-Math.PI/2);
+  ctx.font='10px monospace';ctx.fillStyle=tc;ctx.textAlign='center';ctx.fillText(ylbl,0,0);ctx.restore();
+}
+function wstrip(ctx,PW,pl,H,pb){
+  for(var px=0;px<=PW;px++){
+    var lam=380+px/PW*520;ctx.fillStyle=lam<=780?wc(lam):'rgba(255,150,70,.5)';
+    ctx.globalAlpha=.5;ctx.fillRect(pl+px,H-pb+2,1,7);ctx.globalAlpha=1;
+  }
+}
+function drawS(p,maxDTlam){
+  var c=document.getElementById('sc');var W=Math.round(c.clientWidth)||CW;var Hc=150;c.width=W;c.height=Hc;
+  var ctx=c.getContext('2d');
+  var pl=54,pr=20,pt=14,pb=40,PW=W-pl-pr,PH=Hc-pt-pb;
+  ctx.clearRect(0,0,W,Hc);wstrip(ctx,PW,pl,Hc,pb);
+  axGrid(ctx,PW,PH,pl,pt,pb,Hc,100,'%',XARR,'투과율 T (%)');
+  var p0=Object.assign({},p,{h2:0});
+  ctx.setLineDash([4,3]);ctx.strokeStyle='rgba(122,138,170,0.4)';ctx.lineWidth=1.5;ctx.beginPath();
+  for(var px=0;px<=PW;px++){var lam=380+px/PW*520,T=calcT(lam,p0);
+    if(px===0)ctx.moveTo(pl+px,pt+PH*(1-T));else ctx.lineTo(pl+px,pt+PH*(1-T));}
+  ctx.stroke();ctx.setLineDash([]);
+  var pct=p.h2/100;
+  var rr=Math.round(74+pct*(-54)),gg=Math.round(143+pct*89),bb=Math.round(255+pct*(-75));
+  rr=Math.max(0,Math.min(255,rr));gg=Math.max(0,Math.min(255,gg));bb=Math.max(0,Math.min(255,bb));
+  var col='rgb('+rr+','+gg+','+bb+')';
+  ctx.beginPath();
+  for(var px2=0;px2<=PW;px2++){ctx.lineTo(pl+px2,pt+PH*(1-calcT(380+px2/PW*520,p)));}
+  ctx.lineTo(pl+PW,pt+PH);ctx.lineTo(pl,pt+PH);ctx.closePath();
+  ctx.fillStyle='rgba('+rr+','+gg+','+bb+',.06)';ctx.fill();
+  if(p.h2>0.5){
+    ctx.beginPath();
+    for(var px4=0;px4<=PW;px4++){ctx.lineTo(pl+px4,pt+PH*(1-calcT(380+px4/PW*520,p)));}
+    for(var px5=PW;px5>=0;px5--){ctx.lineTo(pl+px5,pt+PH*(1-calcT(380+px5/PW*520,p0)));}
+    ctx.closePath();ctx.fillStyle='rgba('+rr+','+gg+','+bb+',.18)';ctx.fill();
+  }
+  ctx.strokeStyle=col;ctx.lineWidth=2;ctx.shadowColor=col;ctx.shadowBlur=8;ctx.beginPath();
+  for(var px3=0;px3<=PW;px3++){var lam3=380+px3/PW*520,T3=calcT(lam3,p);
+    if(px3===0)ctx.moveTo(pl+px3,pt+PH*(1-T3));else ctx.lineTo(pl+px3,pt+PH*(1-T3));}
+  ctx.stroke();ctx.shadowBlur=0;
+  if(p.h2>0.5&&maxDTlam){
+    var pxDT=pl+(maxDTlam-380)/520*PW;
+    ctx.strokeStyle='rgba(255,184,48,0.5)';ctx.lineWidth=1;ctx.setLineDash([2,4]);
+    ctx.beginPath();ctx.moveTo(pxDT,pt+16);ctx.lineTo(pxDT,pt+PH);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='rgba(255,184,48,0.75)';ctx.font='9px monospace';ctx.textAlign='center';
+    ctx.fillText('ΔT_max',pxDT,pt+12);
+  }
+  document.getElementById('cll').style.background=col;
+  document.getElementById('cls').textContent='H₂ = '+p.h2.toFixed(1)+'%';
+}
+function drawDT(p,maxDTlam){
+  var c=document.getElementById('dtc');var W=Math.round(c.clientWidth)||CW;var Hc=105;c.width=W;c.height=Hc;
+  var ctx=c.getContext('2d');
+  var pl=44,pr=14,pt=12,pb=34,PW=W-pl-pr,PH=Hc-pt-pb;
+  ctx.clearRect(0,0,W,Hc);var p0=Object.assign({},p,{h2:0});
+  if(p.h2<0.5){
+    ctx.fillStyle='rgba(122,138,170,0.3)';ctx.font='11px monospace';ctx.textAlign='center';
+    ctx.fillText('H₂ = 0% — 변화 없음',pl+PW/2,pt+PH/2+4);
+    document.getElementById('dtmax').textContent='';return;
+  }
+  var maxA=0.002;
+  for(var l=380;l<=900;l+=3){var d=Math.abs(calcT(l,p)-calcT(l,p0));if(d>maxA)maxA=d;}
+  var yM=Math.ceil(maxA*100/1)*1;if(yM<1)yM=1;
+  wstrip(ctx,PW,pl,Hc,pb);axGrid(ctx,PW,PH,pl,pt,pb,Hc,yM,'%',XARR,'|ΔT| (%)');
+  var gr=ctx.createLinearGradient(pl,pt,pl,pt+PH);
+  gr.addColorStop(0,'rgba(255,184,48,0.7)');gr.addColorStop(1,'rgba(255,184,48,0.04)');
+  var DTP=[];
+  for(var px=0;px<=PW;px+=2){var lam=380+px/PW*520,dt=Math.abs(calcT(lam,p)-calcT(lam,p0));
+    DTP.push([pl+px,pt+PH*(1-dt*100/yM)]);}
+  ctx.beginPath();ctx.moveTo(DTP[0][0],DTP[0][1]);
+  for(var di=1;di<DTP.length;di++)ctx.lineTo(DTP[di][0],DTP[di][1]);
+  ctx.lineTo(pl+PW,pt+PH);ctx.lineTo(pl,pt+PH);ctx.closePath();ctx.fillStyle=gr;ctx.fill();
+  ctx.strokeStyle='#ffb830';ctx.lineWidth=2;ctx.shadowColor='#ffb830';ctx.shadowBlur=10;
+  ctx.beginPath();ctx.moveTo(DTP[0][0],DTP[0][1]);
+  for(var dj=1;dj<DTP.length;dj++)ctx.lineTo(DTP[dj][0],DTP[dj][1]);
+  ctx.stroke();ctx.shadowBlur=0;
+  if(maxDTlam){
+    var pxDT2=pl+(maxDTlam-380)/520*PW;
+    ctx.strokeStyle='rgba(255,184,48,0.55)';ctx.lineWidth=1;ctx.setLineDash([2,4]);
+    ctx.beginPath();ctx.moveTo(pxDT2,pt);ctx.lineTo(pxDT2,pt+PH);ctx.stroke();ctx.setLineDash([]);
+  }
+  document.getElementById('dtmax').textContent='max |ΔT| = '+(maxA*100).toFixed(2)+'%  @  '+maxDTlam+'nm';
+}
+function drawSN(p){
+  var c=document.getElementById('snc');var W=Math.round(c.clientWidth)||CW;var Hc=105;c.width=W;c.height=Hc;
+  var ctx=c.getContext('2d');
+  var pl=44,pr=14,pt=12,pb=34,PW=W-pl-pr,PH=Hc-pt-pb;
+  ctx.clearRect(0,0,W,Hc);var p0=Object.assign({},p,{h2:0});
+  var cnt=0,sum0=0;for(var ll=400;ll<=900;ll+=10){sum0+=calcT(ll,p0);cnt++;}
+  var tavg0=sum0/cnt;
+  var sum100=0;for(var ll2=400;ll2<=900;ll2+=10){sum100+=calcT(ll2,Object.assign({},p,{h2:100}));}
+  var maxDT=(sum100/cnt-tavg0)*100;
+  var yM=Math.ceil(Math.abs(maxDT)/2)*2;if(yM<0.5)yM=1;
+  var tc='rgba(122,138,170,0.8)',gc='rgba(74,143,255,0.06)';
+  for(var i=0;i<=4;i++){
+    var y=pt+PH*(1-i/4);ctx.strokeStyle=gc;ctx.lineWidth=0.5;
+    ctx.beginPath();ctx.moveTo(pl,y);ctx.lineTo(pl+PW,y);ctx.stroke();
+    ctx.fillStyle=tc;ctx.font='10px monospace';ctx.textAlign='right';
+    var v=yM*i/4;ctx.fillText(v.toFixed(v>0&&v<2?1:0)+'%',pl-5,y+3);
+  }
+  ctx.strokeStyle='rgba(28,40,64,0.9)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(pl,pt);ctx.lineTo(pl,pt+PH);ctx.lineTo(pl+PW,pt+PH);ctx.stroke();
+  [0,25,50,75,100].forEach(function(v){
+    ctx.fillStyle=tc;ctx.font='10px monospace';ctx.textAlign='center';
+    ctx.fillText(v+'%',pl+v/100*PW,pt+PH+pb-10);
+  });
+  ctx.fillStyle=tc;ctx.font='10px monospace';ctx.textAlign='center';
+  ctx.fillText('H₂ 농도 (%)',pl+PW/2,Hc-3);
+  ctx.save();ctx.translate(13,pt+PH/2);ctx.rotate(-Math.PI/2);
+  ctx.font='10px monospace';ctx.fillStyle=tc;ctx.textAlign='center';ctx.fillText('평균 ΔT (%)',0,0);ctx.restore();
+  var sGr=ctx.createLinearGradient(pl,pt,pl+PW,pt);
+  sGr.addColorStop(0,'rgba(48,224,96,0.04)');sGr.addColorStop(.5,'rgba(0,212,180,0.15)');sGr.addColorStop(1,'rgba(48,224,96,0.04)');
+  var pq=Object.assign({},p),SNP=[];
+  for(var px=0;px<=PW;px+=6){
+    pq.h2=px/PW*100;var s2=0;for(var ll3=400;ll3<=900;ll3+=10){s2+=calcT(ll3,pq);}
+    SNP.push([pl+px,pt+PH*(1-(s2/cnt-tavg0)*100/yM)]);
+  }
+  ctx.beginPath();ctx.moveTo(SNP[0][0],SNP[0][1]);
+  for(var si=1;si<SNP.length;si++)ctx.lineTo(SNP[si][0],SNP[si][1]);
+  ctx.lineTo(pl+PW,pt+PH);ctx.lineTo(pl,pt+PH);ctx.closePath();ctx.fillStyle=sGr;ctx.fill();
+  ctx.strokeStyle='#30e060';ctx.lineWidth=2;ctx.shadowColor='#30e060';ctx.shadowBlur=10;
+  ctx.beginPath();ctx.moveTo(SNP[0][0],SNP[0][1]);
+  for(var sj=1;sj<SNP.length;sj++)ctx.lineTo(SNP[sj][0],SNP[sj][1]);
+  ctx.stroke();ctx.shadowBlur=0;
+  if(p.h2>0){
+    var sc2=0;for(var ll5=400;ll5<=900;ll5+=10){sc2+=calcT(ll5,p);}
+    var dtc2=(sc2/cnt-tavg0)*100;
+    var px3=pl+p.h2/100*PW,py3=pt+PH*(1-dtc2/yM);
+    ctx.beginPath();ctx.arc(px3,py3,5,0,Math.PI*2);
+    ctx.fillStyle='#80ff80';ctx.shadowColor='#30e060';ctx.shadowBlur=16;ctx.fill();ctx.shadowBlur=0;
+  }
+  document.getElementById('senmax').textContent='H₂ 100% 기준 max 평균 ΔT = '+maxDT.toFixed(2)+'%';
+}
+function gP(){
+  return{
+    gm:document.getElementById('gm').value,
+    am:document.getElementById('am').value,
+    at:parseInt(document.getElementById('at').value),
+    aon:document.getElementById('aon').checked,
+    au:parseInt(document.getElementById('au').value),
+    pt:parseInt(document.getElementById('pt').value),
+    om:document.getElementById('om').value,
+    ot:parseInt(document.getElementById('ot').value),
+    oon:document.getElementById('oon').checked,
+    h2:parseFloat(document.getElementById('h2r').value)
+  };
+}
+function render(){
+  var p=gP();
+  document.getElementById('atv').textContent=p.at+' nm';
+  document.getElementById('auv').textContent=p.au+' at%';
+  document.getElementById('ptv').textContent=p.pt+' nm';
+  document.getElementById('otv').textContent=p.ot+' nm';
+  document.getElementById('h2big').textContent=p.h2.toFixed(1);
+  document.getElementById('h2f').style.width=p.h2+'%';
+  document.getElementById('onv').textContent='n='+(ON[p.om]||1.35).toFixed(2);
+  var aR=document.getElementById('arows');
+  aR.style.opacity=p.aon?'1':'0.35';aR.style.pointerEvents=p.aon?'auto':'none';
+  document.getElementById('albl').textContent=p.aon?'ON':'OFF';
+  var oR=document.getElementById('orows');
+  oR.style.opacity=p.oon?'1':'0.35';oR.style.pointerEvents=p.oon?'auto':'none';
+  document.getElementById('olbl').textContent=p.oon?'ON':'OFF';
+  document.getElementById('sl-glass').textContent=ML[p.gm].lbl;
+  document.getElementById('sl-adh').textContent=p.aon?p.am+' '+p.at+'nm':'(없음)';
+  document.getElementById('sl-adh').style.opacity=p.aon?'1':'0.4';
+  document.getElementById('sl-pdau').textContent='PdAu('+p.au+'at%) '+p.pt+'nm';
+  document.getElementById('sl-opt').textContent=p.oon?ML[p.om].lbl+' '+p.ot+'nm':'(없음)';
+  document.getElementById('sl-opt').style.opacity=p.oon?'1':'0.4';
+  var p0=Object.assign({},p,{h2:0});
+  var t0_550=calcT(550,p0),t1_550=calcT(550,p),dt_550=(t1_550-t0_550)*100;
+  var cnt=0,sum0=0,sum1=0;
+  for(var ll=400;ll<=900;ll+=10){sum0+=calcT(ll,p0);sum1+=calcT(ll,p);cnt++;}
+  var tavg0=sum0/cnt,tavg1=sum1/cnt,dtAvg=(tavg1-tavg0)*100;
+  var maxDT=0,maxDTlam=550;
+  for(var l=380;l<=900;l+=2){var dt2=Math.abs(calcT(l,p)-calcT(l,p0));if(dt2>maxDT){maxDT=dt2;maxDTlam=l;}}
+  var sens=p.h2>0.5?(dtAvg/p.h2).toFixed(3):'—';
+  document.getElementById('m1').innerHTML=(t0_550*100).toFixed(1)+'<span class="mc-unit">%</span>';
+  document.getElementById('m2').innerHTML=(t1_550*100).toFixed(1)+'<span class="mc-unit">%</span>';
+  document.getElementById('m3').innerHTML=(dt_550>=0?'+':'')+dt_550.toFixed(2)+'<span class="mc-unit">%p</span>';
+  document.getElementById('m4').innerHTML=maxDTlam+'<span class="mc-unit">nm</span>';
+  document.getElementById('m5').innerHTML=(tavg0*100).toFixed(1)+'<span class="mc-unit">%</span>';
+  document.getElementById('m6').innerHTML=(tavg1*100).toFixed(1)+'<span class="mc-unit">%</span>';
+  document.getElementById('m7').innerHTML=(maxDT>=0?'+':'')+(maxDT*100).toFixed(2)+'<span class="mc-unit">%p</span>';
+  document.getElementById('m8').innerHTML=(typeof sens==='string'?sens:sens)+(typeof sens!=='string'?'<span class="mc-unit"> %p/%</span>':'');
+  var x=p.h2/100;
+  var phase=x<0.005?'α-phase':x<0.05?'α+β':x<0.5?'β-phase':x<0.9?'β (deep)':'saturated';
+  var phaseCol=x<0.005?'rgba(0,212,180,0.08)':x<0.3?'rgba(255,184,48,0.1)':'rgba(255,96,96,0.1)';
+  var phaseBd=x<0.005?'rgba(0,212,180,0.25)':x<0.3?'rgba(255,184,48,0.3)':'rgba(255,96,96,0.3)';
+  var phaseCol2=x<0.005?'var(--teal)':x<0.3?'var(--gold)':'var(--danger)';
+  var ph=document.getElementById('h2phase');
+  ph.textContent=phase;ph.style.background=phaseCol;ph.style.borderColor=phaseBd;ph.style.color=phaseCol2;
+  document.getElementById('strlbl').textContent='glass / '+(p.aon?p.am+' / ':'')+'PdAu'+(p.oon?' / '+ML[p.om].lbl:'');
+  document.getElementById('tags').innerHTML=
+    '<span class="tag tag-hi">H₂: '+p.h2.toFixed(1)+'%</span>'+
+    '<span class="tag">'+phase+'</span>'+
+    '<span class="tag">Au '+p.au+'at% · '+p.pt+'nm</span>'+
+    '<span class="tag">T₀(avg): '+(tavg0*100).toFixed(1)+'%</span>'+
+    '<span class="tag tag-hi">T(avg): '+(tavg1*100).toFixed(1)+'%</span>'+
+    '<span class="tag">ΔT_max: '+(maxDT*100).toFixed(2)+'%p @ '+maxDTlam+'nm</span>';
+  drawS(p,maxDTlam);drawDT(p,maxDTlam);drawSN(p);
+}
+var _rafPending=0;
+function upd(){ if(_rafPending){return;} _rafPending=requestAnimationFrame(function(){_rafPending=0;render();}); }
+function anim(t){ BT=t;HT=t; if(t-lastA>66){drawX(gP(),t);lastA=t;} requestAnimationFrame(anim); }
+
+//=================== AI 추천 [[SIM:...]] → 슬라이더/select 자동 반영 ===================
+var SUBMAP={boro:'borosilicate',borosilicate:'borosilicate',quartz:'quartz',fusedsilica:'quartz',
+  sodalime:'sodalime',sapphire:'sapphire'};
+function applySim(str){
+  var num=function(k){var mt=new RegExp(k+'\\s*=\\s*(-?[\\d.]+)','i').exec(str);return mt?parseFloat(mt[1]):null;};
+  var word=function(k){var mt=new RegExp(k+'\\s*=\\s*([A-Za-z0-9]+)','i').exec(str);return mt?mt[1]:null;};
+  // selects + toggles applied immediately
+  var sub=word('sub');if(sub){var sv=SUBMAP[sub.toLowerCase()];if(sv){document.getElementById('gm').value=sv;}}
+  var adh=word('adh');
+  if(adh){ if(/^off$/i.test(adh)){document.getElementById('aon').checked=false;}
+    else{document.getElementById('aon').checked=true;
+      if(/^(ti|cr)$/i.test(adh)){document.getElementById('am').value=adh.charAt(0).toUpperCase()+adh.slice(1,2).toLowerCase();}}}
+  var opt=word('opt');
+  if(opt){ if(/^off$/i.test(opt)){document.getElementById('oon').checked=false;}
+    else{document.getElementById('oon').checked=true;
+      var omv={ptfe:'PTFE',sio2:'SiO2',tio2:'TiO2',al2o3:'Al2O3',mgf2:'MgF2'}[opt.toLowerCase()];
+      if(omv){document.getElementById('om').value=omv;}}}
+  // numeric ranges animated to target
+  var clamp=function(el,v){return Math.max(+el.min,Math.min(+el.max,v));};
+  var elAt=document.getElementById('at'),elAu=document.getElementById('au'),
+      elPt=document.getElementById('pt'),elOt=document.getElementById('ot'),elH2=document.getElementById('h2r');
+  var tAt=num('adhT'),tAu=num('Au'),tPt=num('PdAu'),tOt=num('optT'),tH2=num('H2');
+  var t0={at:+elAt.value,au:+elAu.value,pt:+elPt.value,ot:+elOt.value,h2:+elH2.value};
+  var tg={at:tAt==null?t0.at:clamp(elAt,tAt),au:tAu==null?t0.au:clamp(elAu,tAu),
+          pt:tPt==null?t0.pt:clamp(elPt,tPt),ot:tOt==null?t0.ot:clamp(elOt,tOt),
+          h2:tH2==null?t0.h2:clamp(elH2,tH2)};
+  var f=0;
+  var step=function(){f+=0.06;var e=f<1?(1-Math.pow(1-f,3)):1;
+    elAt.value=Math.round(t0.at+(tg.at-t0.at)*e);
+    elAu.value=Math.round(t0.au+(tg.au-t0.au)*e);
+    elPt.value=Math.round((t0.pt+(tg.pt-t0.pt)*e)/5)*5;
+    elOt.value=Math.round((t0.ot+(tg.ot-t0.ot)*e)/5)*5;
+    elH2.value=(t0.h2+(tg.h2-t0.h2)*e).toFixed(1);
+    render();
+    if(f<1)requestAnimationFrame(step);};
+  requestAnimationFrame(step);
+}
+
+//=================== 시뮬레이터 현재값 → 컨텍스트 ===================
+function simState(){return gP();}
+function simChip(){var s=simState();
+  return ML[s.gm].lbl+' · '+(s.aon?s.am+' '+s.at+'nm':'접착층 없음')+' · PdAu(Au '+s.au+'at%) '+s.pt+'nm · '
+    +(s.oon?ML[s.om].lbl+' '+s.ot+'nm':'광학층 없음')+' · H₂ '+s.h2.toFixed(1)+'%';}
+function simContextText(){var s=simState();
+  return '\n\n[현재 시뮬레이터 설정값] 유리기판='+ML[s.gm].lbl+', 접착층='+(s.aon?s.am+' '+s.at+'nm':'없음')
+    +', PdAu 합금 Au 함량='+s.au+'at% / 두께='+s.pt+'nm, 광학기능층='+(s.oon?ML[s.om].lbl+' '+s.ot+'nm':'없음')
+    +', H₂ 농도='+s.h2.toFixed(1)+'vol%. "현재 값/지금 설정/시뮬레이터에 입력된 값/지금 슬라이더"는 이 수치를 의미한다. '
+    +'이 경우 슬라이더를 덮어쓰지 않도록 [[SIM:...]] 태그를 붙이지 마라.';}
+function wantsSim(q){
+  var keys=['슬라이더','시뮬레이터','시뮬','현재 값','현재값','현재 조건','현재조건','현재 설정','현재설정',
+    '지금 값','지금값','지금 조건','지금조건','지금 설정','지금설정','지금 슬라이더','지금 이',
+    '설정한 조건','설정된 조건','설정한 값','설정된 값','설정해둔','맞춰둔','맞춰 둔',
+    '입력된 값','입력한 값','이 조건으로','이 값으로','이 설정으로','이 조건에서','위 조건'];
+  return keys.some(function(k){return q.includes(k);});
+}
+function withSim(q){ return wantsSim(q) ? (q+simContextText()) : q; }
+
+//=================== 채팅 / 마크다운 ===================
+var chat=document.getElementById('chat');
+function fmt(t){
+  t=t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  var inline=function(s){return s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');};
+  var cells=function(r){return r.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(function(c){return c.trim();});};
+  var lines=t.split('\n'),out=[],i=0;
+  while(i<lines.length){
+    if(/^\s*\|.*\|\s*$/.test(lines[i]) && i+1<lines.length
+       && /^\s*\|?[\s:|-]+\|?\s*$/.test(lines[i+1]) && lines[i+1].includes('-')){
+      var head=cells(lines[i]);i+=2;var body=[];
+      while(i<lines.length && /^\s*\|.*\|\s*$/.test(lines[i])){body.push(cells(lines[i]));i++;}
+      var h='<table class="mdt"><thead><tr>'+head.map(function(c){return '<th>'+inline(c)+'</th>';}).join('')+'</tr></thead><tbody>';
+      for(var b=0;b<body.length;b++)h+='<tr>'+body[b].map(function(c){return '<td>'+inline(c)+'</td>';}).join('')+'</tr>';
+      out.push(h+'</tbody></table>');
+    }else{out.push(inline(lines[i].replace(/^- (.+)$/,'• $1')));i++;}
+  }
+  return out.join('<br>').replace(/(?:<br>)+(<table)/g,'$1').replace(/(<\/table>)(?:<br>)+/g,'$1');
+}
+function addMsg(role){var d=document.createElement('div');d.className='msg '+role;
+  chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d;}
+function setBot(el,raw,streaming){
+  var m=/\[\[SIM:([^\]]+)\]\]/.exec(raw);
+  var disp=raw.replace(/\[\[SIM:[^\]]+\]\]/g,'').trim();
+  el.innerHTML=fmt(disp)+(streaming?'<span class="cursor"></span>':'')
+    +(!streaming&&m?'<br><span class="tag">→ 시뮬레이터에 반영됨</span>':'');
+  chat.scrollTop=chat.scrollHeight;
+  if(!streaming&&m)applySim(m[1]);
+}
+function addUserMsg(q){var d=addMsg('user');
+  d.innerHTML=fmt(q)+(wantsSim(q)?'<div class="simref">📊 시뮬레이터 값 함께 전송 · '+simChip()+'</div>':'');}
+
+//=================== 라이브 API 호출 (브라우저 직접 — BYOK 전용) ===================
+var keyEl=document.getElementById('key');
+keyEl.value=localStorage.getItem('film_anthkey')||'';
+function keyValid(){var v=keyEl.value.trim();return v.length>=10&&/^sk-/i.test(v);}
+function refreshStatus(){
+  var has=keyValid();
+  document.getElementById('status').firstElementChild.className='dot '+(has?'live':'off');
+  document.getElementById('statusTxt').textContent=has?'라이브 추론 연결됨':'API 키 입력 시 라이브';
+  // 키 유효 시에만 자유 채팅 입력창 표시; 없으면 숨기고 시나리오 버튼이 주 진입점
+  document.getElementById('inrow').style.display=has?'flex':'none';
+  var hint=document.getElementById('scenHint');
+  if(hint){hint.innerHTML=has
+    ? '✅ 라이브 모드 — 아래 입력창에 자유롭게 질문하거나, 이 질문들을 눌러도 됩니다. AI 답변에 맞춰 오른쪽 시뮬레이터가 자동으로 움직입니다.'
+    : '👇 아래 질문을 눌러보세요 — AI가 답하고 오른쪽 시뮬레이터가 자동으로 움직입니다. <b>(자유 질문을 하려면 우측 상단에 본인 API 키를 입력하세요)</b>';}
+}
+keyEl.addEventListener('input',function(){localStorage.setItem('film_anthkey',keyEl.value.trim());refreshStatus();});
+refreshStatus();
+
+var history=[];
+function ask(question){ return askDirect(question); }
+
+async function askDirect(question){
+  var key=keyEl.value.trim();
+  addUserMsg(question);
+  if(key.length<10){
+    var el0=addMsg('bot');
+    typewrite(el0,'라이브 추론을 하려면 우측 상단에 **Anthropic API 키**를 입력하세요. 키 없이도 아래 **시나리오 버튼**(녹화 시연)은 동작합니다.');
+    return;
+  }
+  history.push({role:'user',content:withSim(question)});
+  var el=addMsg('bot');el.innerHTML='<span class="cursor"></span>';
+  var raw='';
+  try{
+    var res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'content-type':'application/json','x-api-key':key,
+        'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:document.getElementById('model').value,max_tokens:1200,
+        system:SYSTEM_PROMPT,messages:history,stream:true})
+    });
+    if(!res.ok){var e=await res.text();throw new Error('HTTP '+res.status+' '+e.slice(0,200));}
+    var rd=res.body.getReader(),dec=new TextDecoder();var buf='';
+    while(true){var r=await rd.read();if(r.done)break;
+      buf+=dec.decode(r.value,{stream:true});var lines=buf.split('\n');buf=lines.pop();
+      for(var li=0;li<lines.length;li++){var ln=lines[li];if(!ln.startsWith('data:'))continue;
+        var js=ln.slice(5).trim();if(!js||js==='[DONE]')continue;
+        try{var ev=JSON.parse(js);
+          if(ev.type==='content_block_delta'&&ev.delta&&ev.delta.text){raw+=ev.delta.text;setBot(el,raw,true);}
+        }catch(_){}}}
+    setBot(el,raw,false);history.push({role:'assistant',content:raw});
+  }catch(err){
+    el.innerHTML=fmt('⚠️ 라이브 호출 실패: '+err.message+
+      '\n\n키·네트워크를 확인하거나 아래 **시나리오 버튼**(녹화 시연)으로 진행하세요. '+
+      '(CORS 차단 시: 일부 브라우저에서 브라우저 직접 호출이 막힐 수 있음 — 로컬 프록시 방식이 필요)');
+  }
+}
+
+//=================== 녹화 시나리오 (키 없이 동작) ===================
+var SCEN={
+  weak:{q:'필름인데 ΔT 신호가 너무 약해. 왜 그렇고 어떻게 해야 돼?',
+    a:`가장 가능성 높은 원인부터 순위로 보겠습니다.\n\n**1순위 — PdAu가 너무 두껍다.** 막이 두꺼우면 baseline 투과율이 너무 낮아져(예: 60nm는 T₀≈1.3%) 변조할 빛 자체가 없어 ΔT가 묻힙니다. 60nm면 1% H₂에서 **T₀=1.3% → 1.7% (ΔT=+0.4%p)**에 불과해요. 이건 측정이 아니라 설계 문제입니다.\n**2순위 — 접착층 과두께.** Ti가 5nm를 넘거나 Cr이면 흡수 손실로 baseline T가 깎입니다.\n**3순위 — 광학기능층 AR 미스매치 / H₂ 비투과.** 고n·치밀막(두꺼운 TiO₂·SiO₂)은 AR 이득을 잃고 H₂ 접근도 막아 ΔT를 줄입니다.\n**4순위 — 광원 드리프트.** baseline 노이즈가 ΔT보다 크면 작은 신호가 묻힙니다(dual-beam 권장).\n\n**해법:** PdAu를 **25nm**, 접착층은 **Ti 3nm**, 광학층은 **PTFE 60nm**(저n AR + H₂ 투과)로 가세요. 이 최적 구성이면 550nm에서 **T₀=11.6% → 1% H₂에서 12.9% (ΔT=+1.3%p)**로 또렷하게 검출됩니다.\n[[SIM: sub=boro, adh=Ti, adhT=3, Au=20, PdAu=25, opt=PTFE, optT=60, H2=1]]`},
+  design:{q:'합금비랑 구조를 어떻게 잡아야 hysteresis 없이 ΔT가 크게 나와?',
+    a:`핵심은 **Au 함량**으로 hysteresis와 ΔT를 동시에 잡는 겁니다.\n\n| 변수 | 최적 | 이유 |\n|---|---|---|\n| Au 함량 | **20 at%** | >18 at%면 α–β 상전이 억제로 hysteresis 소멸, 그러면서 ΔT는 충분히 유지 |\n| PdAu 두께 | **25 nm** | 얇을수록 baseline T·ΔT↑·응답 빠름; 25nm가 측정성·내구성 균형점 |\n| 접착층 | **Ti 3 nm** | 접착 확보 × 투과 손실 최소(Cr보다 유리) |\n| 광학층 | **PTFE 60 nm** | 저n AR로 ΔT 증폭 + 피독 차단 + H₂ 투과 |\n\n순수 Pd는 ΔT가 가장 크지만(T₀=10.9% → 12.6%, ΔT=+1.7%p) hysteresis가 커서 정량성이 무너지고, Au 40%는 hysteresis는 없지만 ΔT가 작아집니다(T₀=12.3% → 13.4%, ΔT=+1.0%p). **Au 20%가 균형점**입니다.\n\n이 최적 구성이면 1% H₂@550nm에서 **T₀=11.6% → 12.9% (ΔT=+1.3%p)**, sensitivity ~1.5 %p/%H₂, LOD ~0.05 vol%가 나옵니다.\n[[SIM: sub=boro, adh=Ti, adhT=3, Au=20, PdAu=25, opt=PTFE, optT=60, H2=1]]`},
+  alloy:{q:'왜 PdAu 합금이 순수 Pd보다 좋아?',
+    a:`핵심은 **hysteresis**입니다.\n\n순수 Pd는 수소화 시 1차 상전이(α→β PdHₓ)를 겪습니다. 이 상전이는 흡착·탈착 경로가 달라 **큰 hysteresis loop**를 만들고, 같은 투과율이 두 개의 H₂ 농도에 대응하게 되어 정량 측정의 정확도가 무너집니다. 순수 Pd는 ΔT는 큽니다 — **T₀=10.9% → 1% H₂에서 12.6% (ΔT=+1.7%p)** — 하지만 이 hysteresis 때문에 못 씁니다.\n\nPd에 Au를 합금하면 격자가 확장되고 수소 용해도가 바뀌어 **α–β 상전이가 억제**됩니다. **Au >18 at%면 hysteresis가 사실상 소멸**하고 응답이 단일값·완전 가역이 됩니다. 대가는 ΔT 감소예요.\n\n그래서 **Au 20 at%**가 최적입니다 — hysteresis는 없애면서 충분한 ΔT를 남깁니다: **T₀=11.6% → 12.9% (ΔT=+1.3%p)**, recovery ~30s. Au를 40%까지 올리면 hysteresis는 여전히 없지만 ΔT가 +1.0%p로 떨어져 저농도 검출이 어려워집니다.\n[[SIM: sub=boro, adh=Ti, adhT=3, Au=20, PdAu=25, opt=PTFE, optT=60, H2=1]]`},
+  conc:{q:'이 센서 얼마나 낮은 농도까지 검출돼? 농도별 반응이 어떻게 돼?',
+    a:`투과형이라 농도가 올라갈수록 ΔT가 커집니다 — 최적 구성(550nm 기준):\n\n| H₂ (vol%) | T@550 | ΔT |\n|---|---|---|\n| 0.05 | 11.7% | +0.09%p |\n| 0.1 | 11.7% | +0.17%p |\n| 0.5 | 12.3% | +0.75%p |\n| 1 | 12.9% | +1.31%p |\n| 2 | 13.7% | +2.09%p |\n| 4 | 14.6% | +2.97%p |\n\n모두 **T₀=11.6%** 기준입니다. 저농도(α-phase)에서는 ΔT가 압력의 √에 가까운 준선형, 고농도에서는 Langmuir형으로 포화합니다. 저농도 구간 기울기에서 sensitivity ≈ **1.5 %p ΔT/%H₂**가 나오고, 베이스라인 노이즈 3σ를 적용한 **검출한계(LOD)는 ~0.05 vol%**입니다. 더 낮은 농도까지 가려면 PdAu를 더 얇게(빛↑·단위농도당 ΔT↑) 하거나 광학층 AR을 최적화하면 됩니다.\n[[SIM: sub=boro, adh=Ti, adhT=3, Au=20, PdAu=25, opt=PTFE, optT=60, H2=0.5]]`},
+  speed:{q:'응답·회복이 느린 것 같아. t90이랑 회복 시간을 어떻게 줄여?',
+    a:`현재 최적 구성의 응답은 **t₉₀ ~12 s, 회복 ~30 s** 수준입니다. 속도를 지배하는 건 수소가 PdAu 막을 드나드는 거리와 표면 접근성이에요.\n\n**1) PdAu를 얇게.** 25nm에서 더 얇게 가면 수소 확산 거리가 짧아져 t₉₀가 빨라집니다(대신 내구성↓·너무 얇으면 baseline 불안정).\n**2) 광학기능층을 얇게·투과성 좋게.** 두꺼운 치밀막은 H₂ 도달을 늦춥니다. PTFE는 H₂ 투과가 좋아 유리하고, 60→40nm로 줄이면 응답이 빨라집니다(AR 이득은 약간 희생).\n**3) Au 합금.** Au는 α–β 상전이를 억제해 흡탈착을 가역적·빠르게 만들어 회복(~30s)을 단축합니다 — 순수 Pd 대비 회복이 빠른 이유입니다.\n\n주의: 얇게 갈수록 빠르지만 검출성·내구성과 충돌하므로 25nm 부근에서 두께·광학층 두께를 함께 조율하는 게 현실적입니다. 빠른 응답 쪽으로 잡은 예시 구성을 시뮬레이터에 반영합니다.\n[[SIM: sub=boro, adh=Ti, adhT=3, Au=20, PdAu=20, opt=PTFE, optT=40, H2=1]]`},
+  optical:{q:'광학기능층(PTFE)은 왜 넣어? 빼면 어떻게 돼?',
+    a:`광학기능층은 두 가지 일을 합니다.\n\n**① 보호.** CO·NOₓ 같은 피독 가스와 산화로부터 PdAu 표면을 막습니다. PTFE·PMMA류는 H₂는 통과시키고 독성 가스는 차단해 장기 안정성·재현성을 지킵니다.\n**② 광학(AR).** 저굴절률(PTFE n≈1.35) 층은 반사를 줄이는 AR로 작용해 baseline 투과율을 올리고 ΔT를 키웁니다.\n\n빼면 — **T₀=8.7% → 1% H₂에서 9.7% (ΔT=+1.1%p)**로 최적 구성(11.6→12.9, ΔT+1.3)보다 baseline·ΔT가 모두 낮아지고, 무엇보다 PdAu가 피독·산화에 노출돼 신호가 시간이 갈수록 드리프트합니다. 응답은 약간 빨라지지만 안정성을 잃죠.\n\n그래서 **PTFE ~60nm**를 권장합니다(보호 × AR 균형). 더 큰 광학 변조를 원하면 얇은 고n층(TiO₂)을 실험할 수 있지만 두께에 민감해집니다.\n[[SIM: sub=boro, adh=Ti, adhT=3, Au=20, PdAu=25, opt=PTFE, optT=60, H2=1]]`},
+  substrate:{q:'유리기판이랑 접착층은 뭘 골라야 해?',
+    a:`**유리기판**은 광학적으로 입사 매질(반무한)이라 두께는 투과 스펙트럼에 거의 영향이 없고, **굴절률**이 baseline T·AR 조건을 좌우합니다.\n\n| 기판 | n | 언제 |\n|---|---|---|\n| **보로실리케이트** | 1.47 | ✅ 기본 — 저렴·열안정·표준 |\n| 석영(fused silica) | 1.46 | UV·광대역 고성능 |\n| 소다라임 | 1.52 | 저가 대량 |\n| 사파이어 | 1.77 | 고온·내구 |\n\n**접착층**은 PdAu가 수소화로 팽창·수축을 반복하므로 박리 방지에 필요합니다. **Ti가 Cr보다 흡수 손실이 작아** 유리합니다 — Cr 4nm로 가면 **T₀=8.8% → 9.7% (ΔT=+1.0%p)**로 baseline이 더 어두워집니다. 두꺼울수록 접착↑·투과↓이니 **Ti 3nm**가 균형점입니다.\n\n정리하면 **보로실리케이트 + Ti 3nm**를 기본으로 권장합니다.\n[[SIM: sub=boro, adh=Ti, adhT=3, Au=20, PdAu=25, opt=PTFE, optT=60, H2=1]]`}
+};
+var typing=false,_twTimer=null,_twEl=null,_twRaw='';
+function finishTyping(){            // 진행 중인 타이핑을 즉시 끝내고 전체 글자 표시
+  if(!typing)return;
+  if(_twTimer){clearTimeout(_twTimer);_twTimer=null;}
+  if(_twEl)setBot(_twEl,_twRaw,false);
+  typing=false;_twEl=null;_twRaw='';
+}
+function typewrite(el,text){
+  finishTyping();                   // 새 타이핑 시작 전 이전 것 완료
+  typing=true;_twEl=el;_twRaw=text;var i=0;var raw=text;
+  var tick=function(){
+    if(!typing)return;              // 중간에 스킵되면 중단
+    i+=Math.max(1,Math.round(raw.length/220));
+    var cur=raw.slice(0,i);
+    if(i<raw.length){setBot(el,cur,true);requestAnimationFrame(function(){_twTimer=setTimeout(tick,16);});}
+    else{setBot(el,raw,false);typing=false;_twEl=null;}};
+  tick();
+}
+document.querySelectorAll('.scen button').forEach(function(b){b.addEventListener('click',function(){
+  finishTyping();var s=SCEN[b.dataset.s];   // 환영 메시지 등 진행 중 애니메이션 즉시 완료 후 진행
+  addMsg('user').textContent=s.q;typewrite(addMsg('bot'),s.a);
+});});
+
+//=================== 입력 처리 ===================
+var q=document.getElementById('q'),send=document.getElementById('send');
+function submit(){var v=q.value.trim();if(!v)return;q.value='';q.style.height='auto';ask(v);}
+send.addEventListener('click',submit);
+q.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit();}});
+q.addEventListener('input',function(){q.style.height='auto';q.style.height=Math.min(90,q.scrollHeight)+'px';});
+
+//=================== 시작 ===================
+window.addEventListener('resize',function(){upd();});
+window.addEventListener('load',function(){
+  upd();requestAnimationFrame(anim);
+  typewrite(addMsg('bot'),'안녕하세요 — **투과형 PdAu 합금 박막 수소센서** 라이브 어드바이저입니다.\n아래 **질문 버튼**을 눌러보세요 — 제가 답하고 오른쪽 **시뮬레이터가 자동으로 그 조건으로 움직입니다.** 오른쪽 시뮬레이터를 직접 만져봐도 됩니다.\n주신호는 **투과율 변화 ΔT**(T₀ → T_H₂)예요. 최적 구성(보로/Ti3/PdAu 20at%·25nm/PTFE60)에서 1% H₂@550nm는 **T₀=11.6% → 12.9% (ΔT=+1.3%p)**.\n우측 상단에 **본인 API 키**를 넣으면 자유 질문 입력창이 열리고 라이브로 답합니다.');
+});
+</script>
+</body>
+</html>
